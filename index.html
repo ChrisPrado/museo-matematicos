@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codifica como un Alquimista - Cifrado ASCII</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .font-alchemist { font-family: 'Uncial Antiqua', cursive; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdf6e3;
+            background-image: url('https://www.transparenttextures.com/patterns/old-paper.png');
+        }
+        .btn-alchemy {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-alchemy:hover { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(0,0,0,0.15); }
+        .btn-alchemy:active { transform: translateY(1px); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        textarea, input[type="number"] {
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 2px solid #8B4513;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="font-alchemist text-4xl md:text-6xl text-[#5a3a1a]">Codifica como un Alquimista</h1>
+            <p class="mt-2 text-lg text-gray-600">La transmutación numérica de mensajes secretos</p>
+        </header>
+
+        <main class="bg-[#f3e9d2] bg-opacity-70 rounded-xl shadow-2xl p-6 md:p-8 border-4 border-[#8B4513] border-double">
+            
+            <!-- Sección para la Llave de Cifrado -->
+            <div class="mb-8 text-center">
+                <label for="cipher-key-input" class="block text-xl font-semibold mb-2 text-[#5a3a1a] font-alchemist">Llave Numérica Secreta</label>
+                <input type="number" id="cipher-key-input" value="3" class="w-32 p-2 text-center text-2xl font-bold rounded-lg focus:ring-2 focus:ring-[#8B4513] focus:outline-none">
+                <p class="text-sm text-gray-600 mt-2">Este número secreto se suma o resta para transformar tu mensaje.</p>
+            </div>
+
+            <!-- Áreas de texto -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label for="plain-text" class="block text-xl font-semibold text-[#5a3a1a] mb-2">Tu Mensaje Secreto</label>
+                    <textarea id="plain-text" rows="6" class="w-full p-3 rounded-lg focus:ring-2 focus:ring-[#8B4513] focus:outline-none" placeholder="Escribe tu mensaje aquí..."></textarea>
+                </div>
+                <div>
+                    <label for="cipher-text" class="block text-xl font-semibold mb-2 text-[#5a3a1a]">Códigos ASCII Transmutados</label>
+                    <textarea id="cipher-text" rows="6" class="w-full p-3 rounded-lg focus:ring-2 focus:ring-[#8B4513] focus:outline-none" placeholder="Aquí aparecerán los números que representan tu mensaje cifrado..."></textarea>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mt-8">
+                <button id="encrypt-btn" class="btn-alchemy w-full sm:w-auto bg-[#8B4513] text-white font-bold py-3 px-8 rounded-lg hover:bg-[#a0522d]"><span class="font-alchemist text-lg">Transmutar</span></button>
+                <button id="decrypt-btn" class="btn-alchemy w-full sm:w-auto bg-[#8B4513] text-white font-bold py-3 px-8 rounded-lg hover:bg-[#a0522d]"><span class="font-alchemist text-lg">Revelar</span></button>
+                <button id="copy-btn" class="btn-alchemy w-full sm:w-auto bg-gray-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-700 text-base">Copiar</button>
+            </div>
+            <div id="message-box" class="text-center mt-4 p-2 rounded-md text-white font-semibold" style="display: none;"></div>
+        </main>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- REFERENCIAS AL DOM ---
+            const plainTextInput = document.getElementById('plain-text');
+            const cipherTextInput = document.getElementById('cipher-text');
+            const keyInput = document.getElementById('cipher-key-input');
+            const encryptBtn = document.getElementById('encrypt-btn');
+            const decryptBtn = document.getElementById('decrypt-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const messageBox = document.getElementById('message-box');
+
+            // --- FUNCIONES DE LA APP ---
+            function showMessage(text, type = 'success') {
+                messageBox.textContent = text;
+                messageBox.style.display = 'block';
+                messageBox.style.backgroundColor = type === 'success' ? '#28a745' : '#dc3545';
+                setTimeout(() => { messageBox.style.display = 'none'; }, 3000);
+            }
+
+            // --- LÓGICA DE CIFRADO Y DESCIFRADO ASCII ---
+            function encrypt() {
+                const text = plainTextInput.value;
+                const key = parseInt(keyInput.value, 10);
+
+                if (isNaN(key)) {
+                    showMessage('Por favor, introduce una llave numérica válida.', 'error');
+                    return;
+                }
+
+                const encryptedCodes = text.split('').map(char => {
+                    return char.charCodeAt(0) + key;
+                });
+                
+                cipherTextInput.value = encryptedCodes.join(' ');
+            }
+
+            function decrypt() {
+                const text = cipherTextInput.value.trim();
+                const key = parseInt(keyInput.value, 10);
+
+                if (isNaN(key)) {
+                    showMessage('Por favor, introduce una llave numérica válida.', 'error');
+                    return;
+                }
+                
+                if (text === '') {
+                    plainTextInput.value = '';
+                    return;
+                }
+
+                try {
+                    const decryptedChars = text.split(' ').map(code => {
+                        if (isNaN(parseInt(code, 10))) throw new Error("Invalid code");
+                        const charCode = parseInt(code, 10) - key;
+                        return String.fromCharCode(charCode);
+                    });
+                    plainTextInput.value = decryptedChars.join('');
+                } catch (e) {
+                    showMessage('El código cifrado no es válido o no corresponde con la llave.', 'error');
+                    console.error("Decryption error:", e);
+                }
+            }
+            
+            function copyToClipboard() {
+                if (!cipherTextInput.value) {
+                    showMessage('No hay nada que copiar.', 'error');
+                    return;
+                }
+                const textArea = document.createElement("textarea");
+                textArea.value = cipherTextInput.value;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showMessage('¡Códigos cifrados copiados!');
+                } catch (err) {
+                    showMessage('No se pudo copiar el texto.', 'error');
+                }
+                document.body.removeChild(textArea);
+            }
+
+            // --- ASIGNACIÓN DE EVENTOS ---
+            encryptBtn.addEventListener('click', encrypt);
+            decryptBtn.addEventListener('click', decrypt);
+            copyBtn.addEventListener('click', copyToClipboard);
+        });
+    </script>
+</body>
+</html>
